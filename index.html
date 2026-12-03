@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SnapGrid — Visual Topic Search</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand-block">
+        <h1 class="app-name">SnapGrid</h1>
+        <p class="tagline">Type a topic to search and explore visual cards in a responsive grid.</p>
+      </div>
+
+      <form id="search-form" class="search-form">
+        <label for="search-input" class="sr-only">Search topic</label>
+        <input
+          id="search-input"
+          name="query"
+          type="search"
+          placeholder="Search topics like nature, cities, desks..."
+          autocomplete="off"
+        >
+        <button id="search-btn" type="submit">Search</button>
+      </form>
+
+      <div class="quick-topics" aria-label="Quick topic suggestions">
+        <span class="topics-label">Quick topics:</span>
+        <button type="button" class="topic-chip">Nature</button>
+        <button type="button" class="topic-chip">Cities</button>
+        <button type="button" class="topic-chip">Architecture</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <p id="empty-state" class="empty-state">
+      Search to see results — type a topic above and click Search to populate the grid.
+    </p>
+    <div id="results" class="results-grid" aria-live="polite"></div>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
