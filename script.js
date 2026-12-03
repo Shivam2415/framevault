@@ -3,6 +3,8 @@ const searchForm = document.getElementById("search-form");
 const searchInput = document.getElementById("search-input");
 const resultsContainer = document.getElementById("results");
 const emptyState = document.getElementById("empty-state");
+const loadingState = document.getElementById("loading-state");
+const errorState = document.getElementById("error-state");
 const statusMessage = document.getElementById("status-message");
 const topicChips = document.querySelectorAll(".topic-chip");
 
@@ -26,16 +28,35 @@ function isImageMime(mime) {
   return typeof mime === "string" && mime.startsWith("image/") && mime !== "image/svg+xml";
 }
 
+function showLoading() {
+  resultsContainer.innerHTML = "";
+  statusMessage.textContent = "";
+  emptyState.hidden = true;
+  errorState.hidden = true;
+  loadingState.hidden = false;
+}
+
+function showError(message = "Something went wrong. Please try again.") {
+  resultsContainer.innerHTML = "";
+  statusMessage.textContent = "";
+  emptyState.hidden = true;
+  errorState.textContent = message;
+  errorState.hidden = false;
+}
+
 function renderCards(items, query) {
   resultsContainer.innerHTML = "";
+  errorState.hidden = true;
 
   if (items.length === 0) {
     statusMessage.textContent = `Showing 0 results for "${query}".`;
     emptyState.textContent = `No images found for "${query}". Try another topic.`;
     emptyState.style.display = "block";
+    emptyState.hidden = false;
     return;
   }
 
+  emptyState.hidden = true;
   emptyState.style.display = "none";
   statusMessage.textContent = `Showing ${items.length} results for "${query}".`;
 
@@ -71,12 +92,15 @@ async function runSearch(rawQuery) {
     return;
   }
 
+  showLoading();
+
+  try {
   const encodedQuery = encodeURIComponent(query);
   const url = buildCommonsUrl(encodedQuery);
 
   const response = await fetch(url);
   if (!response.ok) {
-    return;
+    throw new Error(`HTTP ${response.status}`);;
   }
 
   const data = await response.json();
@@ -87,6 +111,11 @@ async function runSearch(rawQuery) {
   });
 
   renderCards(imageItems, query);
+} catch (_error) {
+    showError("Something went wrong. Please try again.");
+  } finally {
+    loadingState.hidden = true;
+  }
 }
 
 searchForm.addEventListener("submit", (event) => {

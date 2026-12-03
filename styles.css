@@ -7,6 +7,8 @@
   --accent-hover: #115e59;
   --chip-bg: #e6efed;
   --border: #d5dfdc;
+  --error-bg: #fecaca;
+  --error-text: #991b1b;
   --radius: 10px;
   --font-main: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
@@ -142,6 +144,27 @@ img {
   padding: 2rem 0 3rem;
 }
 
+.loading-state{
+    text-align: center;
+    color: var(--accent);
+    background-color: var(--surface);
+    border: 1px dashed var(--border);
+    border-radius: var(--radius);
+    padding: 2rem 1rem;
+    margin-bottom: 1.25rem;
+    font-weight: 600;
+}
+
+.error-state{
+    text-align: center;
+    color: var(--error-text);
+    background-color: var(--error-bg);
+    border: 1px dashed var(--error-border);
+    border-radius: var(--radius);
+    padding: 1.25rem 1rem;
+    margin-bottom: 1.25rem;
+}
+
 .status-message {
   font-size: 0.95rem;
   color: var(--muted);
@@ -162,6 +185,17 @@ img {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
   gap: 1.25rem;
+}
+
+@keyframes cardFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .result-card {
