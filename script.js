@@ -1,4 +1,3 @@
-// Search and image grid behavior will be implemented in Part 2
 const searchForm = document.getElementById("search-form");
 const searchInput = document.getElementById("search-input");
 const resultsContainer = document.getElementById("results");
@@ -9,11 +8,18 @@ const statusMessage = document.getElementById("status-message");
 const topicChips = document.querySelectorAll(".topic-chip");
 
 function buildCommonsUrl(encodedQuery) {
+  // Part 4 optimization: request a 400px thumbnail (thumburl) and cap results at 12
+  // instead of downloading multi-megabyte full-resolution originals per card.
   return (
     "https://commons.wikimedia.org/w/api.php?" +
     "action=query&format=json&origin=*&generator=search&gsrnamespace=6" +
-    `&gsrsearch=${encodedQuery}&gsrlimit=18&prop=imageinfo&iiprop=url|mime`
+    `&gsrsearch=${encodedQuery}&gsrlimit=12&prop=imageinfo&iiprop=url|thumburl|mime&iiurlwidth=400`
   );
+}
+
+function getImageUrl(info) {
+  // Prefer the resized thumbnail for faster grid rendering, falling back to full url.
+  return info.thumburl || info.url;
 }
 
 function cleanTitle(rawTitle) {
@@ -49,20 +55,19 @@ function renderCards(items, query) {
   errorState.hidden = true;
 
   if (items.length === 0) {
-    statusMessage.textContent = `Showing 0 results for "${query}".`;
-    emptyState.textContent = `No images found for "${query}". Try another topic.`;
-    emptyState.style.display = "block";
+    statusMessage.textContent = "";
+    emptyState.textContent = `No results for "${query}". Try another search.`;
     emptyState.hidden = false;
     return;
   }
 
   emptyState.hidden = true;
-  emptyState.style.display = "none";
   statusMessage.textContent = `Showing ${items.length} results for "${query}".`;
 
   for (const item of items) {
     const info = item.imageinfo && item.imageinfo[0];
-    if (!info || !info.url || !isImageMime(info.mime)) {
+    const imageUrl = info && getImageUrl(info);
+    if (!imageUrl || !isImageMime(info.mime)) {
       continue;
     }
 
@@ -72,7 +77,7 @@ function renderCards(items, query) {
     const titleText = cleanTitle(item.title || "Untitled image");
 
     const img = document.createElement("img");
-    img.src = info.url;
+    img.src = imageUrl;
     img.alt = titleText;
     img.loading = "lazy";
 
@@ -95,23 +100,23 @@ async function runSearch(rawQuery) {
   showLoading();
 
   try {
-  const encodedQuery = encodeURIComponent(query);
-  const url = buildCommonsUrl(encodedQuery);
+    const encodedQuery = encodeURIComponent(query);
+    const url = buildCommonsUrl(encodedQuery);
 
-  const response = await fetch(url);
-  if (!response.ok) {
-    throw new Error(`HTTP ${response.status}`);;
-  }
+    const response = await fetch(url);
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}`);
+    }
 
-  const data = await response.json();
-  const pages = data.query && data.query.pages ? Object.values(data.query.pages) : [];
-  const imageItems = pages.filter((page) => {
-    const info = page.imageinfo && page.imageinfo[0];
-    return info && info.url && isImageMime(info.mime);
-  });
+    const data = await response.json();
+    const pages = data.query && data.query.pages ? Object.values(data.query.pages) : [];
+    const imageItems = pages.filter((page) => {
+      const info = page.imageinfo && page.imageinfo[0];
+      return info && getImageUrl(info) && isImageMime(info.mime);
+    });
 
-  renderCards(imageItems, query);
-} catch (_error) {
+    renderCards(imageItems, query);
+  } catch (_error) {
     showError("Something went wrong. Please try again.");
   } finally {
     loadingState.hidden = true;
