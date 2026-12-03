@@ -1,0 +1,1 @@
+// Search and image grid behavior will be implemented in Part 2
